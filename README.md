@@ -37,8 +37,12 @@ Butuh Rust dan dependensi Tauri v2 untuk sistem masing-masing
 
 ```bash
 cd desktop/src-tauri
-cargo build --release
+npx -y @tauri-apps/cli@^2 build              # semua bundle untuk sistem ini
+npx -y @tauri-apps/cli@^2 build --bundles deb # hanya .deb (Linux)
 ```
+
+Di CI (GitHub Actions), setiap push menghasilkan artifact installer:
+`.deb` untuk Linux dan `.msi` untuk Windows.
 
 ## Test
 
