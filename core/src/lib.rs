@@ -653,3 +653,81 @@ fn decompress_dir_inner(input: &Path, tmp: &Path) -> Result<u64> {
     }
     Ok(total)
 }
+
+// ---------------------------------------------------------------------------
+// UniFFI bridge for Android (feature `uniffi`). The desktop and CLI builds
+// do not enable this feature, so they pay nothing for it.
+// ---------------------------------------------------------------------------
+
+#[cfg(feature = "uniffi")]
+uniffi::setup_scaffolding!();
+
+#[cfg(feature = "uniffi")]
+#[derive(uniffi::Record)]
+pub struct FfiStats {
+    pub input_size: u64,
+    pub output_size: u64,
+    pub elapsed_ms: u64,
+    pub throughput_mib_s: f64,
+}
+
+#[cfg(feature = "uniffi")]
+#[derive(Debug, uniffi::Error)]
+pub enum FfiError {
+    /// Core compression error, already rendered as a human-readable string.
+    Message { message: String },
+}
+
+#[cfg(feature = "uniffi")]
+impl fmt::Display for FfiError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            FfiError::Message { message } => write!(f, "{message}"),
+        }
+    }
+}
+
+#[cfg(feature = "uniffi")]
+impl std::error::Error for FfiError {}
+
+#[cfg(feature = "uniffi")]
+impl From<Error> for FfiError {
+    fn from(e: Error) -> Self {
+        FfiError::Message {
+            message: e.to_string(),
+        }
+    }
+}
+
+#[cfg(feature = "uniffi")]
+impl From<&Stats> for FfiStats {
+    fn from(s: &Stats) -> Self {
+        FfiStats {
+            input_size: s.input_size,
+            output_size: s.output_size,
+            elapsed_ms: s.elapsed.as_millis().min(u64::MAX as u128) as u64,
+            throughput_mib_s: s.throughput_bytes_s / (1024.0 * 1024.0),
+        }
+    }
+}
+
+#[cfg(feature = "uniffi")]
+#[uniffi::export]
+pub fn ffi_compress(
+    input: String,
+    output: String,
+    level: i32,
+) -> std::result::Result<FfiStats, FfiError> {
+    let stats = compress_path(Path::new(&input), Path::new(&output), level)?;
+    Ok((&stats).into())
+}
+
+#[cfg(feature = "uniffi")]
+#[uniffi::export]
+pub fn ffi_decompress(
+    input: String,
+    output: String,
+) -> std::result::Result<FfiStats, FfiError> {
+    let stats = decompress_path(Path::new(&input), Path::new(&output))?;
+    Ok((&stats).into())
+}

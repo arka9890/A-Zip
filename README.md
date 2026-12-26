@@ -20,7 +20,27 @@ gagal dan tidak ada file hasil yang ditinggalkan.
 - `desktop/` — aplikasi desktop Tauri v2 untuk Windows dan Linux yang
   memakai core yang sama.
 
-> Android (Kotlin + UniFFI) masih dalam rencana dan akan memakai core yang sama.
+## Android
+
+Aplikasi Android (Kotlin, di folder `android/`) memakai core yang sama
+lewat binding UniFFI (`core` fitur `uniffi`, binding Kotlin ter-generate di
+`android/app/src/main/java/uniffi/rust_compressor/`).
+
+Versi Android saat ini menangani **satu file** lewat pemilih SAF bawaan
+Android (file disalin ke cache app untuk diproses core, lalu hasilnya
+disalin kembali ke tujuan pilihanmu). Dukungan folder menyusul.
+
+Build APK butuh Android SDK (platform 35), Java 17, Rust target
+`aarch64-linux-android`, dan `cargo-ndk`:
+
+```bash
+cargo ndk -t arm64-v8a -o android/app/src/main/jniLibs \
+  build --release --features uniffi -p rust-compressor
+cd android && ./gradlew :app:assembleDebug
+```
+
+Di CI (GitHub Actions workflow `Android`), APK arm64 dibangun otomatis
+pada setiap push yang menyentuh `android/` atau `core/`.
 
 ## Build & jalankan CLI
 
