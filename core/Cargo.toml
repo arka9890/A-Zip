@@ -1,0 +1,9 @@
+[package]
+name = "rust-compressor"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+blake3 = "1"
+tar = "0.4"
+zstd = { version = "0.14", features = ["vendored", "zstdmt"] }

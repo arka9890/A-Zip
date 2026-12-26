@@ -1,0 +1,52 @@
+# A-Zip
+
+Aplikasi kompres dan dekompresi file/folder yang **lossless** berbasis Rust
+untuk Windows, Linux, dan Android (dalam rencana). Hasil decompress selalu
+diverifikasi dengan hash BLAKE3 — jika hash tidak cocok, proses dinyatakan
+gagal dan tidak ada file hasil yang ditinggalkan.
+
+## Fitur
+
+- Kompresi Zstd level 1–19 (default level 3: cepat dan rasio bagus).
+- Satu arsip `.rcz` bisa berisi satu file atau satu folder utuh
+  (file tersembunyi dan folder kosong ikut terbawa).
+- Tulis atomik: output ditulis ke file temp, di-`fsync`, lalu di-rename —
+  file asli tidak pernah ditimpa hasil yang belum terverifikasi.
+- Symlink di dalam folder ditolak, bukan diikuti diam-diam.
+
+## Struktur
+
+- `core/` — crate Rust inti (kompresi/dekompresi) sekaligus CLI.
+- `desktop/` — aplikasi desktop Tauri v2 untuk Windows dan Linux yang
+  memakai core yang sama.
+
+> Android (Kotlin + UniFFI) masih dalam rencana dan akan memakai core yang sama.
+
+## Build & jalankan CLI
+
+```bash
+cd core
+cargo run --release -- compress <file-atau-folder> [output.rcz]
+cargo run --release -- decompress <arsip.rcz> [output]
+```
+
+## Build aplikasi desktop
+
+Butuh Rust dan dependensi Tauri v2 untuk sistem masing-masing
+(Linux: WebKitGTK dan GTK; Windows: WebView2). Setelah itu:
+
+```bash
+cd desktop/src-tauri
+cargo build --release
+```
+
+## Test
+
+```bash
+cd core
+cargo test --release
+```
+
+## Lisensi
+
+Belum ditentukan.

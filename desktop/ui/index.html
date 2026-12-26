@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Rust Compressor</title>
+    <link rel="stylesheet" href="style.css" />
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <main>
+      <h1>Rust Compressor</h1>
+      <p class="hint">Seret &amp; letakkan file atau folder ke sini, atau isi jalurnya manual.</p>
+
+      <div id="dropzone">Letakkan file / folder di sini</div>
+
+      <label>
+        Mode
+        <select id="mode">
+          <option value="compress">Kompres</option>
+          <option value="decompress">Dekompresi</option>
+        </select>
+      </label>
+
+      <label id="level-row">
+        Level Zstd
+        <select id="level">
+          <option value="1">1 — tercepat</option>
+          <option value="3" selected>3 — seimbang (default)</option>
+          <option value="7">7 — lebih kecil</option>
+          <option value="13">13 — kecil</option>
+          <option value="19">19 — maksimal, lambat</option>
+        </select>
+      </label>
+
+      <label>
+        Input (file atau folder)
+        <input id="input" type="text" placeholder="/path/ke/file.txt" />
+      </label>
+
+      <label>
+        Output
+        <input id="output" type="text" placeholder="otomatis dari input" />
+      </label>
+
+      <button id="run">Kompres</button>
+
+      <pre id="status"></pre>
+    </main>
+  </body>
+</html>
