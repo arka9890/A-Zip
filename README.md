@@ -30,12 +30,16 @@ Versi Android saat ini menangani **satu file** lewat pemilih SAF bawaan
 Android (file disalin ke cache app untuk diproses core, lalu hasilnya
 disalin kembali ke tujuan pilihanmu). Dukungan folder menyusul.
 
-Build APK butuh Android SDK (platform 35), Java 17, Rust target
-`aarch64-linux-android`, dan `cargo-ndk`:
+Build APK butuh Android SDK (platform 35 + NDK 27), Java 17, dan Rust
+target `aarch64-linux-android`:
 
 ```bash
-cargo ndk -t arm64-v8a -o android/app/src/main/jniLibs \
-  build --release --features uniffi -p rust-compressor
+export NDK=$ANDROID_HOME/ndk/27.0.12077973/toolchains/llvm/prebuilt/linux-x86_64/bin
+export CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER=$NDK/aarch64-linux-android26-clang
+export CC_aarch64_linux_android=$NDK/aarch64-linux-android26-clang
+cargo build --release --features uniffi -p rust-compressor --target aarch64-linux-android
+mkdir -p android/app/src/main/jniLibs/arm64-v8a
+cp target/aarch64-linux-android/release/librust_compressor.so android/app/src/main/jniLibs/arm64-v8a/
 cd android && ./gradlew :app:assembleDebug
 ```
 
