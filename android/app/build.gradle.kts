@@ -38,6 +38,8 @@ android {
 
 dependencies {
     implementation("androidx.activity:activity:1.9.3")
+    implementation("androidx.recyclerview:recyclerview:1.3.2")
+    implementation("androidx.documentfile:documentfile:1.0.1")
     // Needed by the UniFFI-generated Kotlin bindings.
     implementation("net.java.dev.jna:jna:5.14.0@aar")
 }
