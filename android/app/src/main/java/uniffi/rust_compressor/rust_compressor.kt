@@ -1156,13 +1156,15 @@ sealed class FfiException: kotlin.Exception() {
     
     /**
      * Core compression error, already rendered as a human-readable string.
+     * Named `text`, not `message`, which would clash with
+     * `Throwable.message` in the generated Kotlin bindings.
      */
     class Message(
         
-        val `message`: kotlin.String
+        val `text`: kotlin.String
         ) : FfiException() {
         override val message
-            get() = "message=${ `message` }"
+            get() = "text=${ `text` }"
     }
     
 
@@ -1196,7 +1198,7 @@ public object FfiConverterTypeFfiError : FfiConverterRustBuffer<FfiException> {
             is FfiException.Message -> (
                 // Add the size for the Int that specifies the variant plus the size needed for all fields
                 4UL
-                + FfiConverterString.allocationSize(value.`message`)
+                + FfiConverterString.allocationSize(value.`text`)
             )
         }
     }
@@ -1205,7 +1207,7 @@ public object FfiConverterTypeFfiError : FfiConverterRustBuffer<FfiException> {
         when(value) {
             is FfiException.Message -> {
                 buf.putInt(1)
-                FfiConverterString.write(value.`message`, buf)
+                FfiConverterString.write(value.`text`, buf)
                 Unit
             }
         }.let { /* this makes the `when` an expression, which ensures it is exhaustive */ }

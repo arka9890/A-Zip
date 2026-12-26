@@ -675,14 +675,16 @@ pub struct FfiStats {
 #[derive(Debug, uniffi::Error)]
 pub enum FfiError {
     /// Core compression error, already rendered as a human-readable string.
-    Message { message: String },
+    /// Named `text`, not `message`, which would clash with
+    /// `Throwable.message` in the generated Kotlin bindings.
+    Message { text: String },
 }
 
 #[cfg(feature = "uniffi")]
 impl fmt::Display for FfiError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            FfiError::Message { message } => write!(f, "{message}"),
+            FfiError::Message { text } => write!(f, "{text}"),
         }
     }
 }
@@ -694,7 +696,7 @@ impl std::error::Error for FfiError {}
 impl From<Error> for FfiError {
     fn from(e: Error) -> Self {
         FfiError::Message {
-            message: e.to_string(),
+            text: e.to_string(),
         }
     }
 }
